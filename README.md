@@ -16,7 +16,7 @@ A real-time location tracking web interface for the Luna AI companion app. This 
 - **Frontend**: HTML5, CSS3, JavaScript (ES6+)
 - **Maps**: Google Maps JavaScript API
 - **Database**: Firebase Realtime Database
-- **Hosting**: Vercel (recommended) or Firebase Hosting
+- **Hosting**: Netlify (recommended) or Firebase Hosting
 
 ## 📱 Prerequisites
 
@@ -26,7 +26,7 @@ A real-time location tracking web interface for the Luna AI companion app. This 
 
 ## 🔧 Environment Variables
 
-The following environment variables need to be set in Vercel:
+The following environment variables need to be set in Netlify:
 
 - `FIREBASE_API_KEY`: Your Firebase API key
 - `FIREBASE_AUTH_DOMAIN`: Your Firebase auth domain
@@ -39,11 +39,11 @@ The following environment variables need to be set in Vercel:
 
 ## 🚀 Deployment
 
-### Deploy to Vercel
+### Deploy to Netlify
 
 1. **Fork/Clone this repository**
-2. **Connect to Vercel**
-3. **Set environment variables** in Vercel dashboard
+2. **Connect to Netlify**
+3. **Set environment variables** in Netlify dashboard
 4. **Deploy automatically**
 
 ### Deploy to Firebase Hosting
