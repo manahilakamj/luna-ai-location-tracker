@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luna AI - Real-Time Tracking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .tracking-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .card-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4CAF50;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .map-container {
+            height: 400px;
+            position: relative;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .info-panel {
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .info-item h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-item p {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌙 Luna AI Tracking</h1>
+            <p>Real-time location monitoring for your Luna AI device</p>
+        </div>
+
+        <div class="tracking-card">
+            <div class="card-header">
+                <h2><span class="status-indicator"></span>Live Location Tracking</h2>
+                <p>Device: Luna AI Companion</p>
+            </div>
+
+            <div class="map-container">
+                <div id="map"></div>
+            </div>
+
+            <div class="info-panel">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <h3>Current Location</h3>
+                        <p id="location-name">Waiting for location...</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>Coordinates</h3>
+                        <p id="coordinates">Lat: 0.000000, Lng: 0.000000</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>Last Updated</h3>
+                        <p id="last-updated">Never</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>Status</h3>
+                        <p id="status">Offline</p>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="refreshLocation()">🔄 Refresh</button>
+                    <button class="btn btn-secondary" onclick="centerMap()">📍 Center Map</button>
+                    <a href="#" class="btn btn-primary" onclick="shareLocation()">📤 Share Location</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+    
+    <!-- Google Maps API -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCpddj1aoya8kjfXsAZ7aYU51pqov_SRBY&libraries=places"></script>
+
+    <script>
+        // Firebase configuration for lunaai-authentication project
+        const firebaseConfig = {
+            apiKey: "AIzaSyCpddj1aoya8kjfXsAZ7aYU51pqov_SRBY",
+            authDomain: "lunaai-authentication.firebaseapp.com",
+            databaseURL: "https://lunaai-authentication-default-rtdb.firebaseio.com",
+            projectId: "lunaai-authentication",
+            storageBucket: "lunaai-authentication.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abcdef123456"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        
+        // Simple status update function
+        function updateStatus(message, type) {
+            const statusElement = document.getElementById('status');
+            if (statusElement) {
+                statusElement.textContent = message;
+                statusElement.className = type;
+            }
+            console.log('Status:', message);
+        }
+
+        // Google Maps variables
+        let map;
+        let marker;
+        let infoWindow;
+
+        // Initialize map
+        function initMap() {
+            const defaultLocation = { lat: 33.6844, lng: 73.0479 }; // Islamabad
+            
+            map = new google.maps.Map(document.getElementById('map'), {
+                zoom: 15,
+                center: defaultLocation,
+                mapTypeId: google.maps.MapTypeId.ROADMAP,
+                styles: [
+                    {
+                        featureType: "poi",
+                        elementType: "labels",
+                        stylers: [{ visibility: "off" }]
+                    }
+                ]
+            });
+
+            // Create marker
+            marker = new google.maps.Marker({
+                position: defaultLocation,
+                map: map,
+                title: "Luna AI Device",
+                icon: {
+                    url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+                        <svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="20" cy="20" r="18" fill="#667eea" stroke="#fff" stroke-width="2"/>
+                            <circle cx="20" cy="20" r="8" fill="#fff"/>
+                            <circle cx="20" cy="20" r="4" fill="#667eea"/>
+                        </svg>
+                    `),
+                    scaledSize: new google.maps.Size(40, 40)
+                }
+            });
+
+            // Create info window
+            infoWindow = new google.maps.InfoWindow({
+                content: '<div style="padding: 10px;"><h3>🌙 Luna AI Device</h3><p>Current location</p></div>'
+            });
+
+            marker.addListener('click', () => {
+                infoWindow.open(map, marker);
+            });
+        }
+
+        // Listen for location updates from Firebase
+        function startLocationTracking() {
+            const locationRef = database.ref('luna_locations/current_location');
+            
+            locationRef.on('value', (snapshot) => {
+                const locationData = snapshot.val();
+                if (locationData) {
+                    updateLocation(locationData);
+                }
+            });
+        }
+
+        // Update location on map and UI
+        function updateLocation(locationData) {
+            const position = { lat: locationData.latitude, lng: locationData.longitude };
+            
+            // Update marker position
+            marker.setPosition(position);
+            
+            // Update info window
+            const content = `
+                <div style="padding: 10px;">
+                    <h3>🌙 Luna AI Device</h3>
+                    <p><strong>Location:</strong> ${locationData.deviceName}</p>
+                    <p><strong>Time:</strong> ${locationData.timestamp}</p>
+                    <p><strong>Coordinates:</strong><br>
+                    Lat: ${locationData.latitude.toFixed(6)}<br>
+                    Lng: ${locationData.longitude.toFixed(6)}</p>
+                </div>
+            `;
+            infoWindow.setContent(content);
+            
+            // Update UI
+            document.getElementById('coordinates').textContent = 
+                `Lat: ${locationData.latitude.toFixed(6)}, Lng: ${locationData.longitude.toFixed(6)}`;
+            document.getElementById('last-updated').textContent = locationData.timestamp;
+            document.getElementById('status').textContent = 'Online';
+            document.getElementById('location-name').textContent = locationData.deviceName;
+            
+            // Center map on new location
+            map.panTo(position);
+        }
+
+        // Refresh location
+        function refreshLocation() {
+            const locationRef = database.ref('luna_locations/current_location');
+            locationRef.once('value').then((snapshot) => {
+                const locationData = snapshot.val();
+                if (locationData) {
+                    updateLocation(locationData);
+                } else {
+                    alert('No location data available');
+                }
+            });
+        }
+
+        // Center map on current location
+        function centerMap() {
+            if (marker) {
+                map.panTo(marker.getPosition());
+                map.setZoom(15);
+            }
+        }
+
+        // Share location
+        function shareLocation() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Luna AI Location',
+                    text: 'Check out my Luna AI device location!',
+                    url: window.location.href
+                });
+            } else {
+                // Fallback: copy to clipboard
+                const coords = document.getElementById('coordinates').textContent;
+                navigator.clipboard.writeText(coords).then(() => {
+                    alert('Coordinates copied to clipboard!');
+                });
+            }
+        }
+
+        // Initialize everything when page loads
+        window.onload = function() {
+            initMap();
+            startLocationTracking();
+            updateStatus('Connected to Firebase', 'connected');
+        };
+    </script>
+</body>
+</html>

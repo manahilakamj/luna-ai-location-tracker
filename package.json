@@ -1,0 +1,31 @@
+{
+  "name": "luna-ai-tracking",
+  "version": "1.0.0",
+  "description": "Real-time location tracking web interface for Luna AI companion app",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "dev": "python -m http.server 8000",
+    "build": "echo 'No build step required for static site'",
+    "deploy": "echo 'Deploy to Vercel or Firebase Hosting'"
+  },
+  "keywords": [
+    "luna-ai",
+    "location-tracking",
+    "firebase",
+    "google-maps",
+    "real-time",
+    "tracking"
+  ],
+  "author": "Luna AI Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/luna-ai-tracking.git"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
